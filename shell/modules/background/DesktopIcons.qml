@@ -69,10 +69,11 @@ Item {
     readonly property real effectiveScale: Math.max(0.75, Math.min(2.0, resolutionScale))
     readonly property int iconSize: Math.round(DesktopLayout.iconSize * effectiveScale)
     readonly property int nominalCellWidth: Math.round(iconSize + 36 * effectiveScale)
-    readonly property int cellHeight: Math.round(iconSize + 56 * effectiveScale)
+    readonly property int nominalCellHeight: Math.round(iconSize + 56 * effectiveScale)
     readonly property int cols: Math.max(1, Math.floor(gridItem.areaWidth / nominalCellWidth))
-    readonly property real cellWidth: gridItem.areaWidth / cols
-    readonly property int rows: Math.max(1, Math.floor(gridItem.areaHeight / cellHeight))
+    readonly property int rows: Math.max(1, Math.floor(gridItem.areaHeight / nominalCellHeight))
+    readonly property real cellWidth: gridItem.areaWidth > 0 ? Math.max(nominalCellWidth, gridItem.areaWidth / cols) : nominalCellWidth
+    readonly property real cellHeight: gridItem.areaHeight > 0 ? Math.max(nominalCellHeight, gridItem.areaHeight / rows) : nominalCellHeight
     readonly property bool isPrimaryScreen: Screens.screens.length > 0 && Screens.screens[0].name === screenName
     readonly property bool gridReady: gridItem.areaWidth > 0 && gridItem.areaHeight > 0
     readonly property bool folderReady: folderModel.status === FolderListModel.Ready
@@ -1993,7 +1994,10 @@ wl-paste --no-newline --type text/uri-list`]
         readonly property string barPosition: barConfig.position ?? Config.bar.position
         readonly property var barItem: Visibilities.bars.get(root.screenName)
         readonly property int barZone: barEnabled ? (barItem?.exclusiveZone ?? (barConfig.persistent ? (Tokens.sizes.bar.innerWidth + Math.max(Tokens.padding.small, Config.border.thickness)) : (barConfig.islands ? 0 : Config.border.thickness))) : 0
-        readonly property int baseMargin: Math.round(Tokens.padding.large * 0.5 * root.effectiveScale)
+        // Keep the minimum gap to the screen edge, but never less than the
+        // screen border drawn on top of the wallpaper, or icons would sit
+        // underneath it on setups that leave the border enabled.
+        readonly property int baseMargin: Math.round(Math.max(Tokens.padding.small * root.effectiveScale, Config.border.thickness))
         readonly property int marginLeft: barPosition === "left" ? baseMargin + barZone : baseMargin
         readonly property int marginRight: barPosition === "right" ? baseMargin + barZone : baseMargin
         readonly property int marginTop: barPosition === "top" ? baseMargin + barZone : baseMargin

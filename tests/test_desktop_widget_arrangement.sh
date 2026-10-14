@@ -224,9 +224,17 @@ test_resize_plan_passes_locked_keys_as_immovable() {
         "resizePlan must pass lockedKeys() as immovable to planMove"
 }
 
-test_desktop_grid_is_aligned_to_margin_and_margin_is_halved() {
-    assert_contains "$ICONS_SRC" 'readonly property int baseMargin: Math.round(Tokens.padding.large * 0.5 * root.effectiveScale)' \
-        "baseMargin must be halved (0.5 * large token)"
+test_desktop_grid_keeps_equal_edges_and_respects_screen_border() {
+    assert_contains "$ICONS_SRC" 'readonly property int baseMargin: Math.round(Math.max(Tokens.padding.small * root.effectiveScale, Config.border.thickness))' \
+        "baseMargin must keep the padding gap but never sit under the screen border"
+    assert_contains "$ICONS_SRC" 'readonly property int cols: Math.max(1, Math.floor(gridItem.areaWidth / nominalCellWidth))' \
+        "columns must be counted from the nominal cell size"
+    assert_contains "$ICONS_SRC" 'readonly property int rows: Math.max(1, Math.floor(gridItem.areaHeight / nominalCellHeight))' \
+        "rows must be counted from the nominal cell size"
+    assert_contains "$ICONS_SRC" 'readonly property real cellWidth: gridItem.areaWidth > 0 ? Math.max(nominalCellWidth, gridItem.areaWidth / cols) : nominalCellWidth' \
+        "cells must stretch to fill the width so the edges stay equal"
+    assert_contains "$ICONS_SRC" 'readonly property real cellHeight: gridItem.areaHeight > 0 ? Math.max(nominalCellHeight, gridItem.areaHeight / rows) : nominalCellHeight' \
+        "cells must stretch to fill the height so the edges stay equal"
     assert_contains "$ICONS_SRC" 'x: marginLeft' \
         "grid must align directly to marginLeft without centering offset"
     assert_contains "$ICONS_SRC" 'y: marginTop' \
@@ -256,11 +264,12 @@ function geometry(screenW, screenH, iconSizePref) {
     const scope = { Math, DesktopLayout: { iconSize: iconSizePref }, effectiveScale: eff, iconSize,
         gridItem: { areaWidth, areaHeight }, areaWidth, areaHeight };
     const evalP = name => new Function(...Object.keys(scope), "return (" + formula(name) + ");")(...Object.values(scope));
-    scope.cellHeight = evalP("cellHeight");
     scope.nominalCellWidth = evalP("nominalCellWidth");
+    scope.nominalCellHeight = evalP("nominalCellHeight");
     scope.rows = evalP("rows");
     scope.cols = evalP("cols");
     scope.cellWidth = evalP("cellWidth");
+    scope.cellHeight = evalP("cellHeight");
     return { baseMargin, cols: scope.cols, cellWidth: scope.cellWidth, areaWidth };
 }
 for (const [w, h, s] of [[1695, 1130, 64], [2560, 1440, 64], [3440, 1440, 64], [1366, 768, 64]]) {
