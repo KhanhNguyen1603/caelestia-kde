@@ -64,7 +64,7 @@ Item {
     readonly property real nonAnimHeight: dashboardTabs.length > 0 ? Math.ceil(tabs.implicitHeight + tabs.anchors.topMargin + view.implicitHeight + viewWrapper.anchors.margins * 2) : 0
 
     onDashboardTabsChanged: {
-        if (dashboardTabs.length > 0 && screenState.dashboardTab >= dashboardTabs.length) {
+        if (screenState && dashboardTabs.length > 0 && screenState.dashboardTab >= dashboardTabs.length) {
             screenState.dashboardTab = dashboardTabs.length - 1;
         }
     }
@@ -118,7 +118,7 @@ Item {
         Flickable {
             id: view
 
-            readonly property int currentIndex: Math.min(root.screenState.dashboardTab, repeater.count - 1)
+            readonly property int currentIndex: root.screenState ? Math.min(root.screenState.dashboardTab, repeater.count - 1) : 0
             readonly property Item currentItem: {
                 repeater.count;
                 return repeater.itemAt(currentIndex);
@@ -170,7 +170,7 @@ Item {
                     }
 
                     onCountChanged: {
-                        if (root.screenState.dashboardTab >= count)
+                        if (root.screenState && root.screenState.dashboardTab >= count)
                             root.screenState.dashboardTab = Math.max(0, count - 1);
                     }
 

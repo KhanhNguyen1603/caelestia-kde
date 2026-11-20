@@ -59,12 +59,12 @@ test_a_foreign_drag_is_adopted_not_treated_as_a_file_drop() {
     reset="$(function_body "$ICONS" resetForeignDrag)"
     internal="$(function_body "$ICONS" isInternal)"
 
-    assert_contains "$adopt" 'if (drag.source === dragSource || !DesktopDrag.active || DesktopDrag.screen === screenData.name)' \
+    assert_contains "$adopt" 'if (drag.source === dragSource || !DesktopDrag.active || DesktopDrag.screen === screenName)' \
         "only a live drag that started on another screen must be adopted"
     assert_contains "$adopt" 'dragKeys = DesktopDrag.keys;' "the target screen must take over the dragged keys"
     assert_contains "$adopt" 'foreignDrag = true;' "the target screen must know the drag came from elsewhere"
     assert_contains "$reset" 'foreignDrag = false;' "leaving or dropping must forget the foreign drag"
-    assert_contains "$internal" 'return DesktopDrag.active && DesktopDrag.screen !== screenData.name;' \
+    assert_contains "$internal" 'return DesktopDrag.active && DesktopDrag.screen !== screenName;' \
         "a drag started on another monitor is still a desktop drag even if the adopted keys were cleared"
 
     assert_contains "$ICONS_SRC" 'onEntered: drag => {' "the drop area must adopt the drag when entered"

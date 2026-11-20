@@ -19,6 +19,8 @@ Item {
 
     required property ShellScreen screenData
     required property bool widgetsActive
+    property string registeredScreenName: ""
+    readonly property string screenName: screenData?.name || registeredScreenName
     property Item wallpaper: null
     readonly property point gridOrigin: Qt.point(gridItem.x, gridItem.y)
     // The same origin in window coordinates: the layer that draws the cards' edges sits
@@ -32,7 +34,7 @@ Item {
     readonly property rect bandRect: Qt.rect(root.x + bandArea.bandRect.x, root.y + bandArea.bandRect.y, bandArea.bandRect.width, bandArea.bandRect.height)
     readonly property Item glass: glassLoader.item
 
-    readonly property var screenConfig: GlobalConfig.forScreen(screenData.name).background
+    readonly property var screenConfig: GlobalConfig.forScreen(screenName).background
     readonly property bool iconsEnabled: screenConfig.desktopIconsEnabled
     readonly property bool widgetEditMode: WidgetEditor.active
     readonly property bool materialYou: screenConfig.materialYouIconsEnabled
@@ -71,7 +73,7 @@ Item {
     readonly property int cols: Math.max(1, Math.floor(gridItem.areaWidth / nominalCellWidth))
     readonly property real cellWidth: gridItem.areaWidth / cols
     readonly property int rows: Math.max(1, Math.floor(gridItem.areaHeight / cellHeight))
-    readonly property bool isPrimaryScreen: Screens.screens.length > 0 && Screens.screens[0].name === screenData.name
+    readonly property bool isPrimaryScreen: Screens.screens.length > 0 && Screens.screens[0].name === screenName
     readonly property bool gridReady: gridItem.areaWidth > 0 && gridItem.areaHeight > 0
     readonly property bool folderReady: folderModel.status === FolderListModel.Ready
 
@@ -152,7 +154,7 @@ Item {
     function belongsToThisScreen(pos: var): bool {
         if (!pos)
             return false;
-        if (pos.screen && pos.screen === screenData.name)
+        if (pos.screen && pos.screen === screenName)
             return true;
         if (!pos.screen && isPrimaryScreen)
             return true;
@@ -1362,11 +1364,11 @@ Item {
     function isInternal(drag: var): bool {
         if (drag.source === dragSource)
             return dragKeys.length > 0;
-        return DesktopDrag.active && DesktopDrag.screen !== screenData.name;
+        return DesktopDrag.active && DesktopDrag.screen !== screenName;
     }
 
     function adoptForeignDrag(drag: var): void {
-        if (drag.source === dragSource || !DesktopDrag.active || DesktopDrag.screen === screenData.name)
+        if (drag.source === dragSource || !DesktopDrag.active || DesktopDrag.screen === screenName)
             return;
         dragKeys = DesktopDrag.keys;
         dragGroup = DesktopDrag.group;
@@ -1737,11 +1739,12 @@ Item {
     }
 
     Component.onCompleted: {
-        DesktopLayout.registerController(screenData.name, root);
+        registeredScreenName = screenData?.name ?? "";
+        DesktopLayout.registerController(screenName, root);
         if (gridReady && isPrimaryScreen)
-            DesktopLayout.seedDefaults(cols, rows, screenData.name);
+            DesktopLayout.seedDefaults(cols, rows, screenName);
     }
-    Component.onDestruction: DesktopLayout.unregisterController(screenData.name)
+    Component.onDestruction: DesktopLayout.unregisterController(screenName, root)
 
     Connections {
         function onLoadedChanged(): void {
@@ -1766,13 +1769,13 @@ Item {
         }
 
         function onPasteRequested(screenName: string, x: real, y: real): void {
-            if (screenName !== root.screenData.name)
+            if (screenName !== root.screenName)
                 return;
             root.paste(root.cellAt(x, y));
         }
 
         function onArrangeRequested(screenName: string, sortKey: string): void {
-            if (screenName === root.screenData.name)
+            if (screenName === root.screenName)
                 root.sortBy(sortKey);
         }
 
@@ -1985,10 +1988,10 @@ wl-paste --no-newline --type text/uri-list`]
     Item {
         id: gridItem
 
-        readonly property var barConfig: GlobalConfig.forScreen(root.screenData.name).bar
-        readonly property bool barEnabled: !Strings.testRegexList(barConfig.excludedScreens, root.screenData.name)
+        readonly property var barConfig: GlobalConfig.forScreen(root.screenName).bar
+        readonly property bool barEnabled: !Strings.testRegexList(barConfig.excludedScreens, root.screenName)
         readonly property string barPosition: barConfig.position ?? Config.bar.position
-        readonly property var barItem: Visibilities.bars.get(root.screenData.name)
+        readonly property var barItem: Visibilities.bars.get(root.screenName)
         readonly property int barZone: barEnabled ? (barItem?.exclusiveZone ?? (barConfig.persistent ? (Tokens.sizes.bar.innerWidth + Math.max(Tokens.padding.small, Config.border.thickness)) : (barConfig.islands ? 0 : Config.border.thickness))) : 0
         readonly property int baseMargin: Math.round(Tokens.padding.large * 0.5 * root.effectiveScale)
         readonly property int marginLeft: barPosition === "left" ? baseMargin + barZone : baseMargin
