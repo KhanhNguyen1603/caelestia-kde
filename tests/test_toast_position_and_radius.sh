@@ -81,12 +81,16 @@ test_a_chosen_corner_owns_the_edge_and_no_state_moves_it() {
 }
 
 test_the_drawer_frame_and_its_surface_share_one_radius() {
-    assert_file_contains "$WINDOW" 'readonly property real borderRounding: Config.border.rounding' \
-        "the radius has a single owner"
-    assert_eq "1" "$(find "$WINDOW" -type f -exec grep -c 'readonly property real borderRounding' {} \;)" \
-        "and it is defined once"
-    assert_eq "yes" "$([[ "$(find "$WINDOW" -type f -exec grep -c 'radius: root.borderRounding' {} \;)" -ge 2 ]] && echo yes || echo no)" \
-        "the frame and the surface both read it, so they cannot disagree"
+    assert_file_contains "$WINDOW" 'readonly property real borderRoundingTop: Config.border.roundingTop' \
+        "the top radius has a single owner"
+    assert_file_contains "$WINDOW" 'readonly property real borderRoundingBottom: Config.border.roundingBottom' \
+        "the bottom radius has a single owner"
+    assert_eq "yes" "$([[ "$(find "$WINDOW" -type f -exec grep -c 'radiusTop: root.borderRoundingTop' {} \;)" -ge 2 ]] && echo yes || echo no)" \
+        "the frame and the surface both read the top radius, so they cannot disagree"
+    assert_eq "yes" "$([[ "$(find "$WINDOW" -type f -exec grep -c 'radiusBottom: root.borderRoundingBottom' {} \;)" -ge 2 ]] && echo yes || echo no)" \
+        "the frame and the surface both read the bottom radius, so they cannot disagree"
+    # What is left on a token is the bar island: a surface of its own, with no frame
+    # around it to line up with.
     assert_file_contains "$WINDOW" 'radius: Tokens.rounding.extraLarge' \
         "the island keeps the corner of an island"
 }

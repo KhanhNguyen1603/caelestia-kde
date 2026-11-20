@@ -236,13 +236,23 @@ PageBase {
             }
 
             StepperRow {
-                reset: ({ node: GlobalConfig.border, setting: "rounding" })
-                label: qsTr("Border rounding")
-                value: GlobalConfig.border.rounding
+                reset: ({ node: GlobalConfig.border, setting: "roundingTop" })
+                label: qsTr("Top border rounding")
+                value: GlobalConfig.border.roundingTop
                 from: 0
                 to: 100
                 stepSize: 1
-                onMoved: v => GlobalConfig.border.rounding = v
+                onMoved: v => GlobalConfig.border.roundingTop = v
+            }
+
+            StepperRow {
+                reset: ({ node: GlobalConfig.border, setting: "roundingBottom" })
+                label: qsTr("Bottom border rounding")
+                value: GlobalConfig.border.roundingBottom
+                from: 0
+                to: 100
+                stepSize: 1
+                onMoved: v => GlobalConfig.border.roundingBottom = v
             }
 
             StepperRow {
