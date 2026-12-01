@@ -1276,6 +1276,20 @@ QtObject {
             subPage: "dashboard"
         },
         {
+            label: qsTr("Hover open delay"),
+            description: qsTr("Milliseconds the cursor has to stay in the trigger area before opening"),
+            section: qsTr("Dashboard"),
+            pageIdx: 2,
+            subPage: "dashboard"
+        },
+        {
+            label: qsTr("Glow brightness"),
+            description: qsTr("How bright the edge glows while the hover delay counts down"),
+            section: qsTr("Dashboard"),
+            pageIdx: 2,
+            subPage: "dashboard"
+        },
+        {
             label: qsTr("Drag threshold"),
             description: qsTr("Pixels dragged before the dashboard opens"),
             section: qsTr("Dashboard"),
@@ -2518,6 +2532,20 @@ QtObject {
             subPage: "osdPanel"
         },
         {
+            label: qsTr("Open delay"),
+            description: qsTr("Milliseconds the cursor has to stay at the edge before the drawer opens"),
+            section: qsTr("OSD"),
+            pageIdx: 2,
+            subPage: "osdPanel"
+        },
+        {
+            label: qsTr("Glow brightness"),
+            description: qsTr("How bright the edge glows while the open delay counts down"),
+            section: qsTr("OSD"),
+            pageIdx: 2,
+            subPage: "osdPanel"
+        },
+        {
             label: qsTr("Enable overview"),
             description: qsTr("Open overview by hovering a corner instead of dragging"),
             section: qsTr("Overview"),
@@ -3360,6 +3388,20 @@ QtObject {
         {
             label: qsTr("Hover trigger width"),
             description: qsTr("How much of that edge opens the quick toggles, as a percentage of their width"),
+            section: qsTr("Quick toggle"),
+            pageIdx: 2,
+            subPage: "utilitiesPanel"
+        },
+        {
+            label: qsTr("Hover open delay"),
+            description: qsTr("Milliseconds the cursor has to stay in the trigger area before opening"),
+            section: qsTr("Quick toggle"),
+            pageIdx: 2,
+            subPage: "utilitiesPanel"
+        },
+        {
+            label: qsTr("Glow brightness"),
+            description: qsTr("How bright the edge glows while the hover delay counts down"),
             section: qsTr("Quick toggle"),
             pageIdx: 2,
             subPage: "utilitiesPanel"

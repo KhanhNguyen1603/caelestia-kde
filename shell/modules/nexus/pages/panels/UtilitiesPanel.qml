@@ -72,6 +72,32 @@ PageBase {
         StepperRow {
             Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
             Layout.fillWidth: true
+            label: qsTr("Hover open delay")
+            subtext: qsTr("Milliseconds the cursor has to stay in the trigger area before opening")
+            reset: ({ node: GlobalConfig.utilities, setting: "hoverDelay" })
+            value: Config.utilities.hoverDelay
+            from: 0
+            to: 1000
+            stepSize: 50
+            onMoved: v => GlobalConfig.utilities.hoverDelay = v
+        }
+
+        StepperRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+            Layout.fillWidth: true
+            label: qsTr("Glow brightness")
+            subtext: qsTr("How bright the edge glows while the hover delay counts down")
+            reset: ({ node: GlobalConfig.utilities, setting: "glowBrightness" })
+            value: Config.utilities.glowBrightness
+            from: 0
+            to: 100
+            stepSize: 5
+            onMoved: v => GlobalConfig.utilities.glowBrightness = v
+        }
+
+        StepperRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+            Layout.fillWidth: true
             last: true
             label: qsTr("Drag threshold")
             subtext: qsTr("Pixels dragged before the quick toggle opens")

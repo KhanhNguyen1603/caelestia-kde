@@ -34,6 +34,17 @@ CustomMouseArea {
     // Something in this window that is not this item already has the focus: a panel's text
     // field focuses itself as it opens, and the drawer must not take it back.
     readonly property bool hasFocusedChild: root.Window.activeFocusItem !== null && root.Window.activeFocusItem !== root
+    // A drawer counting down its hover delay. The screen edge lights up on this so
+    // the wait has a visible reason; a delay of 0 never waits, so it never lights.
+    readonly property bool dashboardHoverPending: Config.dashboard.hoverDelay > 0 && dashboardHoverTimer.running
+    readonly property bool utilitiesHoverPending: Config.utilities.hoverDelay > 0 && utilitiesHoverTimer.running
+    readonly property bool osdHoverPending: Config.osd.hoverDelay > 0 && osdHoverTimer.running
+    // One dial for the edge light: brightness also sets how far it reaches, so
+    // turning it down shrinks the glow instead of leaving a bright line inside a
+    // wide dim band. 24px at the default 50, the full token at 100.
+    function glowDepth(brightness: int): real {
+        return Math.max(0, brightness) / 100 * Tokens.padding.extraExtraLarge;
+    }
     // Uses clampedThickness rather than the raw implicit size so the bar stays
     // reachable when the border thickness is set to 0 (the collapsed bar is 0px wide).
 
@@ -95,15 +106,24 @@ CustomMouseArea {
         return Qt.point(centre - half, centre + half);
     }
     function withinPanelHeight(panel: Item, x: real, y: real, span = 100): bool {
-        const panelY = panels.topMargin + panel.y;
-        const panelHeight = panel.content ? panel.content.nonAnimHeight : panel.height;
-        const b = spanBounds(panelY - Surface.panelRounding - panels.topMargin, panelY + panelHeight + Surface.panelRounding + panels.bottomMargin, span);
+        const b = root.panelHeightSpan(panel, span);
         return y >= b.x && y <= b.y;
     }
-    function withinPanelWidth(panel: Item, x: real, y: real, span = 100): bool {
+    // The span a panel's edge trigger covers, as bounds along that edge. The pointer
+    // test and the edge glow both read this, so the light cannot land somewhere the
+    // panel would not have opened from.
+    function panelHeightSpan(panel: Item, span = 100): point {
+        const panelY = panels.topMargin + panel.y;
+        const panelHeight = panel.content ? panel.content.nonAnimHeight : panel.height;
+        return spanBounds(panelY - Surface.panelRounding - panels.topMargin, panelY + panelHeight + Surface.panelRounding + panels.bottomMargin, span);
+    }
+    function panelWidthSpan(panel: Item, span = 100): point {
         const panelX = panels.leftMargin + panel.x;
         const panelWidth = panel.content ? panel.content.nonAnimWidth : panel.width;
-        const b = spanBounds(panelX - Surface.panelRounding - panels.leftMargin, panelX + panelWidth + Surface.panelRounding + panels.rightMargin, span);
+        return spanBounds(panelX - Surface.panelRounding - panels.leftMargin, panelX + panelWidth + Surface.panelRounding + panels.rightMargin, span);
+    }
+    function withinPanelWidth(panel: Item, x: real, y: real, span = 100): bool {
+        const b = root.panelWidthSpan(panel, span);
         return x >= b.x && x <= b.y;
     }
     function inLeftPanel(panel: Item, x: real, y: real): bool {
@@ -316,8 +336,14 @@ CustomMouseArea {
             const showOsd = Config.osd.enabled && (Config.osd.showOnHover ? inOsd : (panels.osd.offsetScale < 1 && inOsd));
 
             if (!osdShortcutActive) {
-                visibilities.osd = showOsd;
-                root.panels.osd.hovered = showOsd;
+                if (Config.osd.showOnHover && showOsd && !visibilities.osd) {
+                    if (!osdHoverTimer.running)
+                        osdHoverTimer.start();
+                } else {
+                    osdHoverTimer.stop();
+                    visibilities.osd = showOsd;
+                    root.panels.osd.hovered = showOsd;
+                }
             } else if (inOsd) {
                 osdShortcutActive = false;
                 root.panels.osd.hovered = true;
@@ -346,8 +372,14 @@ CustomMouseArea {
             const showOsd = Config.osd.enabled && (Config.osd.showOnHover ? inOsd : (panels.osd.offsetScale < 1 && inOsd));
 
             if (!osdShortcutActive) {
-                visibilities.osd = showOsd;
-                root.panels.osd.hovered = showOsd;
+                if (Config.osd.showOnHover && showOsd && !visibilities.osd) {
+                    if (!osdHoverTimer.running)
+                        osdHoverTimer.start();
+                } else {
+                    osdHoverTimer.stop();
+                    visibilities.osd = showOsd;
+                    root.panels.osd.hovered = showOsd;
+                }
             } else if (inOsd) {
                 osdShortcutActive = false;
                 root.panels.osd.hovered = true;
@@ -381,7 +413,12 @@ CustomMouseArea {
 
         if (Config.dashboard.enabled && Config.dashboard.showOnHover) {
             if (!dashboardShortcutActive) {
-                visibilities.dashboard = showDashboard;
+                if (!showDashboard) {
+                    dashboardHoverTimer.stop();
+                    visibilities.dashboard = false;
+                } else if (!visibilities.dashboard && !dashboardHoverTimer.running) {
+                    dashboardHoverTimer.start();
+                }
             } else if (showDashboard) {
                 dashboardShortcutActive = false;
             }
@@ -426,7 +463,12 @@ CustomMouseArea {
 
         if (Config.utilities.enabled && Config.utilities.showOnHover) {
             if (!utilitiesShortcutActive) {
-                visibilities.utilities = showUtilities;
+                if (!showUtilities) {
+                    utilitiesHoverTimer.stop();
+                    visibilities.utilities = false;
+                } else if (!visibilities.utilities && !utilitiesHoverTimer.running) {
+                    utilitiesHoverTimer.start();
+                }
             } else if (showUtilities) {
                 utilitiesShortcutActive = false;
             }
@@ -482,6 +524,48 @@ CustomMouseArea {
         value: true
         restoreMode: Binding.RestoreBindingOrValue
     }
+
+    // Hover intent: a pointer crossing an edge is there for a frame or two, so
+    // opening waits until it has rested inside the trigger band for the panel's
+    // hoverDelay. Leaving the band stops the timer, which is what keeps a near
+    // miss from opening anything. A delay of 0 opens as soon as the band is
+    // entered, which is the behaviour these three panels had before.
+    Timer {
+        id: dashboardHoverTimer
+
+        interval: Math.max(0, Config.dashboard.hoverDelay)
+        onTriggered: {
+            // Leaving for another screen sends no further move event, so the
+            // pointer can be gone by the time this fires.
+            if (!root.containsMouse)
+                return;
+            visibilities.dashboard = true;
+        }
+    }
+
+    Timer {
+        id: utilitiesHoverTimer
+
+        interval: Math.max(0, Config.utilities.hoverDelay)
+        onTriggered: {
+            if (!root.containsMouse)
+                return;
+            visibilities.utilities = true;
+        }
+    }
+
+    Timer {
+        id: osdHoverTimer
+
+        interval: Math.max(0, Config.osd.hoverDelay)
+        onTriggered: {
+            if (!root.containsMouse)
+                return;
+            visibilities.osd = true;
+            root.panels.osd.hovered = true;
+        }
+    }
+
     Timer {
         id: popoutHideTimer
 

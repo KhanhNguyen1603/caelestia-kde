@@ -227,7 +227,6 @@ PageBase {
         }
 
         StepperRow {
-            last: true
             label: qsTr("Height")
             subtext: qsTr("Portion of the edge that responds to hover")
             reset: ({ node: GlobalConfig.osd, setting: "hoverWidth" })
@@ -238,6 +237,33 @@ PageBase {
             enabled: Config.osd.showOnHover
             opacity: enabled ? 1 : 0.5
             onMoved: value => GlobalConfig.osd.hoverWidth = value
+        }
+
+        StepperRow {
+            label: qsTr("Open delay")
+            subtext: qsTr("Milliseconds the cursor has to stay at the edge before the drawer opens")
+            reset: ({ node: GlobalConfig.osd, setting: "hoverDelay" })
+            value: Config.osd.hoverDelay
+            from: 0
+            to: 1000
+            stepSize: 50
+            enabled: Config.osd.showOnHover
+            opacity: enabled ? 1 : 0.5
+            onMoved: value => GlobalConfig.osd.hoverDelay = value
+        }
+
+        StepperRow {
+            last: true
+            label: qsTr("Glow brightness")
+            subtext: qsTr("How bright the edge glows while the open delay counts down")
+            reset: ({ node: GlobalConfig.osd, setting: "glowBrightness" })
+            value: Config.osd.glowBrightness
+            from: 0
+            to: 100
+            stepSize: 5
+            enabled: Config.osd.showOnHover
+            opacity: enabled ? 1 : 0.5
+            onMoved: value => GlobalConfig.osd.glowBrightness = value
         }
     }
 }

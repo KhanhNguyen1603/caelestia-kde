@@ -12,6 +12,7 @@ import Caelestia.Blobs
 import Caelestia.Config
 import qs.components
 import qs.components.containers
+import qs.components.effects
 import qs.services
 import qs.utils
 import qs.modules.background
@@ -748,6 +749,47 @@ StyledWindow {
             anchors.fill: parent
             visible: visibilities.overview
             onClicked: Visibilities.setOverview(false)
+        }
+        // The edge lights up where a drawer will come from while its hover delay runs,
+        // so the wait reads as intent rather than as the panel being slow. Spread over
+        // the same span the pointer test uses, and drawn under the panels: the light
+        // belongs to the screen behind the drawer.
+        EdgeGlow {
+            readonly property point span: interactions.panelWidthSpan(panels.dashboard, Config.dashboard.hoverWidth)
+
+            x: (span.x + span.y) / 2 - width / 2
+            // Centred on the screen edge itself, so only the inner half of the light
+            // is on screen and it fades out instead of stopping at a line.
+            y: -height / 2
+            width: span.y - span.x
+            height: interactions.glowDepth(Config.dashboard.glowBrightness) * 2
+            glowOpacity: Config.dashboard.glowBrightness / 100
+            progress: interactions.dashboardHoverPending ? 1 : 0
+        }
+        EdgeGlow {
+            readonly property point span: interactions.panelWidthSpan(panels.utilities, Config.utilities.hoverWidth)
+            // The quick toggle hangs off the top when the bar already owns the bottom.
+            readonly property real edgeY: bar.position === "bottom" ? 0 : root.height
+
+            x: (span.x + span.y) / 2 - width / 2
+            y: edgeY - height / 2
+            width: span.y - span.x
+            height: interactions.glowDepth(Config.utilities.glowBrightness) * 2
+            glowOpacity: Config.utilities.glowBrightness / 100
+            progress: interactions.utilitiesHoverPending ? 1 : 0
+        }
+        EdgeGlow {
+            readonly property point span: interactions.panelHeightSpan(panels.osdWrapper, Config.osd.hoverWidth)
+            // The OSD crosses to the left edge when the bar sits on the right.
+            readonly property real edgeX: bar.position === "right" ? 0 : root.width
+
+            x: edgeX - width / 2
+            y: (span.x + span.y) / 2 - height / 2
+            width: interactions.glowDepth(Config.osd.glowBrightness) * 2
+            height: span.y - span.x
+            verticalEdge: true
+            glowOpacity: Config.osd.glowBrightness / 100
+            progress: interactions.osdHoverPending ? 1 : 0
         }
         Panels {
             id: panels
