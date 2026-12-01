@@ -61,6 +61,34 @@ PageBase {
             }
 
             StepperRow {
+                Layout.fillWidth: true
+                label: qsTr("Hover open delay")
+                subtext: qsTr("Milliseconds the cursor has to stay in the trigger area before opening")
+                enabled: Config.dashboard.showOnHover
+                opacity: enabled ? 1 : 0.5
+                reset: ({ node: GlobalConfig.dashboard, setting: "hoverDelay" })
+                value: Config.dashboard.hoverDelay
+                from: 0
+                to: 1000
+                stepSize: 50
+                onMoved: v => GlobalConfig.dashboard.hoverDelay = v
+            }
+
+            StepperRow {
+                Layout.fillWidth: true
+                label: qsTr("Glow brightness")
+                subtext: qsTr("How bright the edge glows while the hover delay counts down")
+                enabled: Config.dashboard.showOnHover
+                opacity: enabled ? 1 : 0.5
+                reset: ({ node: GlobalConfig.dashboard, setting: "glowBrightness" })
+                value: Config.dashboard.glowBrightness
+                from: 0
+                to: 100
+                stepSize: 5
+                onMoved: v => GlobalConfig.dashboard.glowBrightness = v
+            }
+
+            StepperRow {
                 label: qsTr("Drag threshold")
                 subtext: qsTr("Pixels dragged before the dashboard opens")
                 reset: ({ node: GlobalConfig.dashboard, setting: "dragThreshold" })

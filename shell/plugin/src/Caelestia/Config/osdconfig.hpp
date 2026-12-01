@@ -17,6 +17,8 @@ class OsdConfig : public settings::ObjectNode {
     CONFIG_PROPERTY(int, hideDelay, 2000)
     CONFIG_PROPERTY(int, hoverThickness, 10)
     CONFIG_PROPERTY(int, hoverWidth, 50)
+    CONFIG_PROPERTY(int, hoverDelay, 0)
+    CONFIG_PROPERTY(int, glowBrightness, 50)
     CONFIG_PROPERTY(bool, enableBrightness, true)
     CONFIG_PROPERTY(bool, enableMicrophone, false)
     CONFIG_PROPERTY(bool, enableVolume, true)

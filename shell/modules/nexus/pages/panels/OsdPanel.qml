@@ -272,6 +272,34 @@ PageBase {
                 opacity: enabled ? 1 : 0.5
                 onMoved: value => GlobalConfig.osd.hoverWidth = value
             }
+
+            StepperRow {
+                Layout.fillWidth: true
+                label: qsTr("Open delay")
+                subtext: qsTr("Milliseconds the cursor has to stay at the edge before the drawer opens")
+                enabled: Config.osd.enabled && Config.osd.showOnHover
+                opacity: enabled ? 1 : 0.5
+                reset: ({ node: GlobalConfig.osd, setting: "hoverDelay" })
+                value: Config.osd.hoverDelay
+                from: 0
+                to: 1000
+                stepSize: 50
+                onMoved: value => GlobalConfig.osd.hoverDelay = value
+            }
+
+            StepperRow {
+                Layout.fillWidth: true
+                label: qsTr("Glow brightness")
+                subtext: qsTr("How bright the edge glows while the open delay counts down")
+                enabled: Config.osd.enabled && Config.osd.showOnHover
+                opacity: enabled ? 1 : 0.5
+                reset: ({ node: GlobalConfig.osd, setting: "glowBrightness" })
+                value: Config.osd.glowBrightness
+                from: 0
+                to: 100
+                stepSize: 5
+                onMoved: value => GlobalConfig.osd.glowBrightness = value
+            }
         }
     }
 }
