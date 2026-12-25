@@ -752,8 +752,10 @@ test_the_staged_download_is_observed() {
 
 test_the_terminal_fallback_runs_the_command() {
     assert_file_contains "$LAUNCH" '"konsole"' "the fallback still names konsole"
-    assert_file_contains "$LAUNCH" 'exe === "konsole"' "and detects it by name"
-    assert_file_contains "$LAUNCH" '"-e", ...command' "which needs -e before the command"
+    assert_file_contains "$LAUNCH" '? "--" : "-e"' "the command follows the flag the terminal takes"
+    assert_file_contains "$LAUNCH" '[...term, flag, ...command]' "which goes before the command"
+    assert_file_not_contains "$LAUNCH" 'list<string> terminalCommand:' \
+        "no property shadows the terminalCommand function"
 }
 
 test_the_backup_folder_matches_the_install_kind() {

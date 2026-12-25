@@ -14,7 +14,7 @@ Singleton {
     property bool hasConfiguredTerminal: false
     property bool hasKonsole: false
 
-    readonly property list<string> terminalCommand: root.hasConfiguredTerminal ? GlobalConfig.general.apps.terminal : ["konsole"]
+    readonly property list<string> terminalProgram: root.hasConfiguredTerminal ? GlobalConfig.general.apps.terminal : ["konsole"]
     readonly property bool terminalAvailable: root.hasConfiguredTerminal || root.hasKonsole
     // app2unit 1.5.2 fails to split its built-in APP2UNIT_SLICES default when the variable
     // is unset, warning on every launch (fixed in 1.5.3). Supplying the choices ourselves
@@ -84,10 +84,14 @@ Singleton {
         });
     }
 
-    /// konsole only takes the command after -e; every other terminal takes it directly.
+    /// Most terminals take the command after -e, a few only after --; a flag the user configured wins.
     function terminalCommandFor(command: list<string>): list<string> {
-        const exe = root.terminalCommand.length > 0 ? root.terminalCommand[0].split("/").pop() : "";
-        return exe === "konsole" ? [...root.terminalCommand, "-e", ...command] : [...root.terminalCommand, ...command];
+        const term = root.terminalProgram;
+        if (term.includes("-e") || term.includes("--"))
+            return [...term, ...command];
+        const exe = (term[0] ?? "").split("/").pop();
+        const flag = ["foot", "footclient", "gnome-terminal", "ptyxis", "blackbox"].includes(exe) ? "--" : "-e";
+        return [...term, flag, ...command];
     }
 
     /// Runs a command in a terminal that stays open afterwards, so what it printed can be
