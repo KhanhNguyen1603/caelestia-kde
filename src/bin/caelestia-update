@@ -148,7 +148,7 @@ if [ "$BRANCH" != "main" ] && [ "$BRANCH" != "dev" ]; then
 fi
 
 export GIT_TERMINAL_PROMPT=0
-REPO_URL="https://github.com/caelestia-kde/caelestia.git"
+REPO_URL="https://github.com/KhanhNguyen1603/caelestia-kde.git"
 
 UPD_DIR="$HOME/.config/caelestia-update"
 QUICKSHELL_DIR="$HOME/.config/quickshell/caelestia"

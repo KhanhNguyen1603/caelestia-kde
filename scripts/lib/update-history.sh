@@ -6,7 +6,7 @@
 # update_history_records is the contract the shell parses; every line is <TAG>|field... or
 # COMMIT/PRCHILD with US separators, and a failure is FAIL|<what the reader is told>.
 
-UPDATE_HISTORY_URL="https://github.com/caelestia-kde/caelestia.git"
+UPDATE_HISTORY_URL="https://github.com/KhanhNguyen1603/caelestia-kde.git"
 UPDATE_HISTORY_TIMEOUT="${UPDATE_HISTORY_TIMEOUT:-30}"
 UPDATE_HISTORY_CHANNELS="main dev"
 
@@ -189,7 +189,7 @@ def whats_changed(text):
 
 
 def releases():
-    url = "https://api.github.com/repos/caelestia-kde/caelestia/releases?per_page=100"
+    url = "https://api.github.com/repos/KhanhNguyen1603/caelestia-kde/releases?per_page=100"
     request = urllib.request.Request(url, headers={"User-Agent": "caelestia-update-checker"})
     try:
         with urllib.request.urlopen(request, timeout=10) as response:
