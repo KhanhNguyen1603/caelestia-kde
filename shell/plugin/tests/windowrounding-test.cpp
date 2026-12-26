@@ -45,8 +45,8 @@ private slots:
         QCOMPARE(rc.readEntry(QStringLiteral("DisableRoundTile"), true), false);
         QCOMPARE(rc.readEntry(QStringLiteral("DisableRoundFullScreen"), false), true);
         QCOMPARE(rc.readEntry(QStringLiteral("DisableOutlineFullScreen"), false), true);
-        QCOMPARE(rc.readEntry(QStringLiteral("OutlineThickness"), 0.0), 1.0);
-        QCOMPARE(rc.readEntry(QStringLiteral("InactiveOutlineThickness"), 0.0), 1.0);
+        QCOMPARE(rc.readEntry(QStringLiteral("OutlineThickness"), 1.0), 0.0);
+        QCOMPARE(rc.readEntry(QStringLiteral("InactiveOutlineThickness"), 1.0), 0.0);
         QCOMPARE(rc.readEntry(QStringLiteral("SecondOutlineThickness"), 1.0), 0.0);
         QCOMPARE(rc.readEntry(QStringLiteral("InactiveSecondOutlineThickness"), 1.0), 0.0);
         QCOMPARE(rc.readEntry(QStringLiteral("OuterOutlineThickness"), 1.0), 0.0);

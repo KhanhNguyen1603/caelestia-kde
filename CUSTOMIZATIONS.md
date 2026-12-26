@@ -4,7 +4,7 @@ Tài liệu này tổng hợp toàn bộ các chỉnh sửa, tối ưu hóa và 
 
 > **Cấu trúc chuỗi commit (Layered Atomic Commits):**
 > - **Tầng 1 (10 commits PR-ready):** Các bản vá lỗi và tính năng sạch, đạt chuẩn CI upstream (0 lỗi linter/hygiene mới, không kèm tài liệu fork).
-> - **Tầng 2 (3 commits Fork-only):** Các tùy biến cá nhân, chuyển hướng updater về fork và tài liệu nội bộ này.
+> - **Tầng 2 (4 commits Fork-only):** Các tùy biến cá nhân, chuyển hướng updater về fork và tài liệu nội bộ này.
 > - **Đã gỡ bỏ khi lên `v3.0.0` (upstream đã tích hợp sẵn):**
 >   - *Bảng "Create New..." tạo tệp & thư mục mới trên Desktop* → upstream có sẵn menu con **Create New** (`NewFileTemplates.qml`), hỗ trợ cả tệp mẫu trong thư mục Templates của người dùng. Khác bản cũ: không có bảng đặt tên và không có sẵn mục Markdown (thêm một tệp `.md` vào Templates là có).
 > - **Đã gỡ bỏ khi lên `v2.8.0` (upstream đã tích hợp sẵn):**
@@ -79,3 +79,7 @@ Tài liệu này tổng hợp toàn bộ các chỉnh sửa, tối ưu hóa và 
 * **Tệp ảnh hưởng:** `scripts/08-build-shell.sh`, `update.sh`, `scripts/lib/update-history.sh`, `src/bin/caelestia-update`
 * **Chi tiết:** Trỏ toàn bộ URL kiểm tra/cập nhật từ `caelestia-kde/caelestia` về `KhanhNguyen1603/caelestia-kde` và đặt mặc định `CAELESTIA_FORCE_BUILD_SHELL=1` để luôn biên dịch C++ plugin từ mã nguồn fork (bản plugin dựng sẵn của upstream không có `roundingTop`/`roundingBottom`/`hoverDelay`).
 * **Lưu ý:** Cập nhật bằng `./update.sh`, không dùng nút Update trong Nexus: nút đó cập nhật theo tag, nên nếu fork có tag của upstream thì nó sẽ cài bản gốc, mất các commit riêng.
+
+### 13. Bỏ viền quanh cửa sổ, giữ góc bo
+* **Tệp ảnh hưởng:** `shell/plugin/src/Caelestia/Services/windowroundingconfig.cpp`, `shell/plugin/tests/windowrounding-test.cpp`
+* **Chi tiết:** `v3.0.0` vẽ viền 1px quanh mọi cửa sổ (màu accent khi focus, xám khi không). Fork đặt `OutlineThickness` và `InactiveOutlineThickness` về `0`: cửa sổ vẫn bo góc theo **Rounded window corners** nhưng không còn viền. Sửa tay trong `kwinrc` không giữ được vì shell ghi đè nhóm `Round-Corners`.

@@ -121,8 +121,9 @@ bool WindowRoundingConfig::writeEffectConfig(
     setColor(rc, QStringLiteral("InactiveOutlineColor"), inactiveOutline);
     setInt(rc, QStringLiteral("ActiveOutlineAlpha"), 255);
     setInt(rc, QStringLiteral("InactiveOutlineAlpha"), 255);
-    setDouble(rc, QStringLiteral("OutlineThickness"), 1.0);
-    setDouble(rc, QStringLiteral("InactiveOutlineThickness"), 1.0);
+    // This fork rounds windows without drawing an outline around them.
+    setDouble(rc, QStringLiteral("OutlineThickness"), 0.0);
+    setDouble(rc, QStringLiteral("InactiveOutlineThickness"), 0.0);
 
     setBool(rc, QStringLiteral("OutlineIsGradient"), false);
     setBool(rc, QStringLiteral("InactiveOutlineIsGradient"), false);
