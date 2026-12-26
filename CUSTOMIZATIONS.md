@@ -4,7 +4,7 @@ Tài liệu này tổng hợp toàn bộ các chỉnh sửa, tối ưu hóa và 
 
 > **Cấu trúc chuỗi commit (Layered Atomic Commits):**
 > - **Tầng 1 (10 commits PR-ready):** Các bản vá lỗi và tính năng sạch, đạt chuẩn CI upstream (0 lỗi linter/hygiene mới, không kèm tài liệu fork).
-> - **Tầng 2 (4 commits Fork-only):** Các tùy biến cá nhân, chuyển hướng updater về fork và tài liệu nội bộ này.
+> - **Tầng 2 (5 commits Fork-only):** Các tùy biến cá nhân, chuyển hướng updater về fork và tài liệu nội bộ này.
 > - **Đã gỡ bỏ khi lên `v3.0.0` (upstream đã tích hợp sẵn):**
 >   - *Bảng "Create New..." tạo tệp & thư mục mới trên Desktop* → upstream có sẵn menu con **Create New** (`NewFileTemplates.qml`), hỗ trợ cả tệp mẫu trong thư mục Templates của người dùng. Khác bản cũ: không có bảng đặt tên và không có sẵn mục Markdown (thêm một tệp `.md` vào Templates là có).
 > - **Đã gỡ bỏ khi lên `v2.8.0` (upstream đã tích hợp sẵn):**
@@ -83,3 +83,7 @@ Tài liệu này tổng hợp toàn bộ các chỉnh sửa, tối ưu hóa và 
 ### 13. Bỏ viền quanh cửa sổ, giữ góc bo
 * **Tệp ảnh hưởng:** `shell/plugin/src/Caelestia/Services/windowroundingconfig.cpp`, `shell/plugin/tests/windowrounding-test.cpp`
 * **Chi tiết:** `v3.0.0` vẽ viền 1px quanh mọi cửa sổ (màu accent khi focus, xám khi không). Fork đặt `OutlineThickness` và `InactiveOutlineThickness` về `0`: cửa sổ vẫn bo góc theo **Rounded window corners** nhưng không còn viền. Sửa tay trong `kwinrc` không giữ được vì shell ghi đè nhóm `Round-Corners`.
+
+### 14. Bỏ vệt mờ 1px ở mép màn hình khi `border.thickness = 0`
+* **Tệp ảnh hưởng:** `shell/modules/drawers/ContentWindow.qml`
+* **Chi tiết:** Khung của shell được khử răng cưa ngay tại mép, nên dù độ dày bằng `0` vẫn lem khoảng 15% lên pixel ngoài cùng, thấy rõ trên cửa sổ phóng to. Mỗi cạnh có độ dày `0` được đẩy ra ngoài màn hình 1px (`sdfOffsetLeft/Right/Top/Bottom`); cạnh có thanh bar hoặc có viền dày từ 1px trở lên không đổi.

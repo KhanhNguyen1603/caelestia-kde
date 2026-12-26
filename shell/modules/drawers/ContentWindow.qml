@@ -64,6 +64,12 @@ StyledWindow {
         && !(transientOverlayOpen || (TrayRegistry.isTrayPopout(panels.popouts.currentName) && (panels.popouts.current as StackView)?.depth > 1))
     property real fsTransitionProg: hasFullscreen ? 1 : 0
     readonly property real sdfBorderOffset: 2 * fsTransitionProg
+    // An edge with no thickness still antialiases onto the screen's outermost pixel, which
+    // shows as a faint line over maximized windows. Push such an edge just off the screen.
+    readonly property real sdfOffsetLeft: Math.max(sdfBorderOffset, 1 - edgeThicknessLeft)
+    readonly property real sdfOffsetRight: Math.max(sdfBorderOffset, 1 - edgeThicknessRight)
+    readonly property real sdfOffsetTop: Math.max(sdfBorderOffset, 1 - edgeThicknessTop)
+    readonly property real sdfOffsetBottom: Math.max(sdfBorderOffset, 1 - edgeThicknessBottom)
     readonly property real overviewBorderThickness: Math.min(root.width, root.height) * 0.15
     property real dynamicBorderThickness: visibilities.overview ? overviewBorderThickness : Config.border.thickness
     property real overviewVerticalOffset: {
@@ -377,10 +383,10 @@ StyledWindow {
                         group: overviewBlurMask
                         radiusTop: root.borderRoundingTop
                         radiusBottom: root.borderRoundingBottom
-                        borderLeft: root.edgeThicknessLeft - anchors.margins - root.sdfBorderOffset
-                        borderRight: root.edgeThicknessRight - anchors.margins - root.sdfBorderOffset
-                        borderTop: root.edgeThicknessTop - root.overviewVerticalOffset - anchors.margins - root.sdfBorderOffset
-                        borderBottom: root.edgeThicknessBottom + root.overviewVerticalOffset - anchors.margins - root.sdfBorderOffset
+                        borderLeft: root.edgeThicknessLeft - anchors.margins - root.sdfOffsetLeft
+                        borderRight: root.edgeThicknessRight - anchors.margins - root.sdfOffsetRight
+                        borderTop: root.edgeThicknessTop - root.overviewVerticalOffset - anchors.margins - root.sdfOffsetTop
+                        borderBottom: root.edgeThicknessBottom + root.overviewVerticalOffset - anchors.margins - root.sdfOffsetBottom
                         Config.screen: root.screen.name
                     }
                 }
@@ -433,10 +439,10 @@ StyledWindow {
             visible: !bar.isIsland
             radiusTop: root.borderRoundingTop
             radiusBottom: root.borderRoundingBottom
-            borderLeft: root.edgeThicknessLeft - anchors.margins - root.sdfBorderOffset
-            borderRight: root.edgeThicknessRight - anchors.margins - root.sdfBorderOffset
-            borderTop: root.edgeThicknessTop - root.overviewVerticalOffset - anchors.margins - root.sdfBorderOffset
-            borderBottom: root.edgeThicknessBottom + root.overviewVerticalOffset - anchors.margins - root.sdfBorderOffset
+            borderLeft: root.edgeThicknessLeft - anchors.margins - root.sdfOffsetLeft
+            borderRight: root.edgeThicknessRight - anchors.margins - root.sdfOffsetRight
+            borderTop: root.edgeThicknessTop - root.overviewVerticalOffset - anchors.margins - root.sdfOffsetTop
+            borderBottom: root.edgeThicknessBottom + root.overviewVerticalOffset - anchors.margins - root.sdfOffsetBottom
             Config.screen: root.screen.name
         }
         BlobRect {
